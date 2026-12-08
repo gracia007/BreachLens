@@ -2,7 +2,7 @@
 
 See your password the way an attacker does.
 
-**Live demo:** [breachlens-web.onrender.com](https://breachlens-web.onrender.com) *(free hosting, so the first load can take ~30 s)*
+**Live demo:** available on request. Deployed on Render.
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-teal) ![React](https://img.shields.io/badge/React-18-61dafb) ![Tests](https://img.shields.io/badge/tests-61%20passing-brightgreen)
 
