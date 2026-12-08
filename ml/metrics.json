@@ -1,0 +1,172 @@
+{
+  "trained_at": "2026-12-08T04:17:22+00:00",
+  "dataset": {
+    "source": "Synthetic (zxcvbn-labelled)",
+    "rows": 30000,
+    "train_rows": 24000,
+    "test_rows": 6000,
+    "class_counts": {
+      "weak": 8971,
+      "medium": 6468,
+      "strong": 14561
+    }
+  },
+  "features": "Character TF-IDF, n-grams 1-3 (max 50,000 features)",
+  "labels": [
+    "weak",
+    "medium",
+    "strong"
+  ],
+  "selected_model": "Logistic Regression",
+  "models": [
+    {
+      "name": "Logistic Regression",
+      "accuracy": 0.8072,
+      "precision_macro": 0.7826,
+      "recall_macro": 0.7559,
+      "f1_macro": 0.7654,
+      "confusion_matrix": [
+        [
+          1479,
+          171,
+          144
+        ],
+        [
+          180,
+          671,
+          443
+        ],
+        [
+          32,
+          187,
+          2693
+        ]
+      ],
+      "per_class": {
+        "weak": {
+          "precision": 0.8746,
+          "recall": 0.8244,
+          "f1-score": 0.8488,
+          "support": 1794.0
+        },
+        "medium": {
+          "precision": 0.6521,
+          "recall": 0.5185,
+          "f1-score": 0.5777,
+          "support": 1294.0
+        },
+        "strong": {
+          "precision": 0.821,
+          "recall": 0.9248,
+          "f1-score": 0.8698,
+          "support": 2912.0
+        }
+      },
+      "train_seconds": 1.2
+    },
+    {
+      "name": "Random Forest",
+      "accuracy": 0.8207,
+      "precision_macro": 0.7868,
+      "recall_macro": 0.7755,
+      "f1_macro": 0.7731,
+      "confusion_matrix": [
+        [
+          1677,
+          74,
+          43
+        ],
+        [
+          422,
+          644,
+          228
+        ],
+        [
+          93,
+          216,
+          2603
+        ]
+      ],
+      "per_class": {
+        "weak": {
+          "precision": 0.7651,
+          "recall": 0.9348,
+          "f1-score": 0.8414,
+          "support": 1794.0
+        },
+        "medium": {
+          "precision": 0.6895,
+          "recall": 0.4977,
+          "f1-score": 0.5781,
+          "support": 1294.0
+        },
+        "strong": {
+          "precision": 0.9057,
+          "recall": 0.8939,
+          "f1-score": 0.8998,
+          "support": 2912.0
+        }
+      },
+      "train_seconds": 1.9
+    }
+  ],
+  "top_ngrams": {
+    "weak": [
+      "l19",
+      "t19",
+      "345",
+      "er1",
+      "s19",
+      "TA",
+      "d46",
+      "d19",
+      "112",
+      "ry3",
+      "xcv",
+      "a1",
+      "b@",
+      "r12",
+      "!Z"
+    ],
+    "medium": [
+      "*5",
+      "udd",
+      "@3",
+      "mpl",
+      "?1",
+      "e*",
+      "417",
+      "!5",
+      "t%",
+      "bJ",
+      "p2",
+      "#6",
+      "$12",
+      "@",
+      "y19"
+    ],
+    "strong": [
+      " ",
+      "-",
+      ".",
+      "_",
+      "k",
+      "@",
+      "l",
+      "v",
+      "d",
+      "w",
+      "x",
+      "p",
+      "q",
+      "t",
+      "m"
+    ]
+  },
+  "limitations": [
+    "Synthetic labels come from zxcvbn, so the model learns to imitate zxcvbn.",
+    "Character n-grams do not directly 'see' total length or full dictionary words.",
+    "The Kaggle labels were themselves produced by rule-based tools, not real cracking.",
+    "A classifier gives a category, not a crack-time estimate - we show both."
+  ]
+}

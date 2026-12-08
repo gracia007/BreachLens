@@ -1,0 +1,62 @@
+# Render "Blueprint": in the Render dashboard choose New -> Blueprint and pick
+# this repo. Render creates the database, the API and the static frontend.
+# After the first deploy, set the env vars marked `sync: false` in the dashboard.
+databases:
+  - name: breachlens-db
+    plan: free
+    databaseName: breachlens
+    user: breachlens
+
+services:
+  - type: web
+    name: breachlens-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: breachlens-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true          # Render creates a random secret
+      - key: FRONTEND_ORIGIN
+        sync: false                  # e.g. https://breachlens-web.onrender.com
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: LLM_PROVIDER
+        value: offline               # change to gemini or groq and add the key
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+
+  - type: web
+    name: breachlens-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false                  # e.g. https://breachlens-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.onrender.com https://api.pwnedpasswords.com; frame-ancestors 'none'"
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff

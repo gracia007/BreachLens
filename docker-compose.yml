@@ -1,0 +1,45 @@
+# Run the whole stack:   docker compose up --build
+# Then open:             http://localhost:8080
+#
+# Services:
+#   db       - PostgreSQL 16 (data kept in a named volume)
+#   backend  - FastAPI API (not exposed to the host; only nginx talks to it)
+#   frontend - nginx serving React + proxying /api to the backend
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: breachlens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-breachlens-dev-only}
+      POSTGRES_DB: breachlens
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U breachlens"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://breachlens:${POSTGRES_PASSWORD:-breachlens-dev-only}@db:5432/breachlens
+      FRONTEND_ORIGIN: http://localhost:8080
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

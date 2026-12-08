@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Reusable building blocks, so pages stay short and consistent */
+@layer components {
+  .card {
+    @apply rounded-2xl border border-ink-700 bg-ink-900/80 p-5 sm:p-6;
+  }
+  .input {
+    @apply w-full rounded-xl border border-ink-700 bg-ink-800 px-4 py-3 text-slate-100
+           placeholder:text-slate-500 outline-none transition
+           focus:border-neon-cyan focus:ring-2 focus:ring-neon-cyan/30;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold
+           transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-neon-cyan text-ink-950 hover:bg-cyan-300 hover:shadow-glow;
+  }
+  .btn-ghost {
+    @apply btn border border-ink-600 text-slate-200 hover:border-neon-cyan hover:text-neon-cyan;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-300;
+  }
+  .section-title {
+    @apply flex items-center gap-2 text-lg font-semibold text-white;
+  }
+  .muted {
+    @apply text-sm text-slate-400;
+  }
+}
+
+body {
+  color: #e2e8f0;
+  /* subtle grid in the background for the "terminal" feel */
+  background-image:
+    radial-gradient(ellipse at top, rgba(34, 211, 238, 0.08), transparent 55%),
+    linear-gradient(rgba(36, 52, 79, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36, 52, 79, 0.18) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+  background-attachment: fixed;
+}
+
+/* Fade/slide-in used for result panels */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise {
+  animation: rise 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

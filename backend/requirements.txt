@@ -1,0 +1,38 @@
+# --- Web framework ---
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+python-multipart==0.0.20        # needed by FastAPI to receive file uploads (audit CSV)
+
+# --- Data validation & settings ---
+pydantic==2.10.4
+pydantic-settings==2.7.0
+email-validator==2.2.0
+
+# --- Database ---
+SQLAlchemy==2.0.36
+psycopg2-binary==2.9.10         # PostgreSQL driver (used in production only)
+
+# --- Password analysis ---
+zxcvbn==4.4.28
+
+# --- Auth ---
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1                   # pinned: newer bcrypt versions print a warning with passlib
+
+# --- Security ---
+slowapi==0.1.9                  # rate limiting
+
+# --- HTTP client (HIBP API + LLM APIs) ---
+httpx==0.28.1
+
+# --- Machine learning ---
+scikit-learn==1.6.0
+pandas==2.2.3
+joblib==1.4.2
+
+# --- Reports ---
+reportlab==4.2.5                # PDF generation for audit reports
+
+# --- Testing ---
+pytest==8.3.4
