@@ -22,3 +22,7 @@ frontend/dist/
 .DS_Store
 .vscode/
 .idea/
+
+# Personal study notes (kept locally, not on GitHub)
+LEARNING.md
+INTERVIEW_PREP.md
