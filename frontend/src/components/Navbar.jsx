@@ -1,36 +1,23 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../utils/auth.jsx";
-
-export function Logo() {
-  return (
-    <Link to="/" className="flex items-center gap-2 font-bold tracking-tight text-white">
-      <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden="true">
-        <circle cx="14" cy="14" r="7" fill="none" stroke="#22d3ee" strokeWidth="2.5" />
-        <path d="M19 19l6 6" stroke="#3dff9a" strokeWidth="3" strokeLinecap="round" />
-      </svg>
-      Breach<span className="text-neon-cyan">Lens</span>
-    </Link>
-  );
-}
+import PixelSprite, { LOGO, PixelText } from "./PixelArt.jsx";
 
 export default function Navbar() {
-  const { isLoggedIn, isAdmin, user, logout } = useAuth();
+  const { isLoggedIn, isAdmin, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
   const links = [
-    { to: "/analyzer", label: "Analyzer" },
-    { to: "/generator", label: "Generator" },
-    { to: "/about", label: "About the Model" },
+    { to: "/analyzer", label: "Analyze" },
+    { to: "/generator", label: "Generate" },
+    { to: "/about", label: "Model" },
     ...(isLoggedIn ? [{ to: "/history", label: "History" }] : []),
-    ...(isAdmin ? [{ to: "/audit", label: "Company Audit" }] : []),
+    ...(isAdmin ? [{ to: "/audit", label: "Audit" }] : []),
   ];
 
   const linkClass = ({ isActive }) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition ${
-      isActive ? "bg-ink-800 text-neon-cyan" : "text-slate-300 hover:text-white"
-    }`;
+    `font-pixel text-xs uppercase tracking-wider transition ${isActive ? "glow" : "text-faint hover:text-fg"}`;
 
   const handleLogout = () => {
     logout();
@@ -38,73 +25,51 @@ export default function Navbar() {
     navigate("/");
   };
 
-  return (
-    <header className="sticky top-0 z-40 border-b border-ink-700/80 bg-ink-950/85 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Logo />
+  const authLink = isLoggedIn ? (
+    <button onClick={handleLogout} className="font-pixel text-xs uppercase tracking-wider text-faint transition hover:text-fg">
+      Log out
+    </button>
+  ) : (
+    <NavLink to="/login" className={linkClass} onClick={() => setOpen(false)}>
+      Log in
+    </NavLink>
+  );
 
-        {/* Desktop links */}
-        <div className="hidden items-center gap-1 md:flex">
+  return (
+    <header className="sticky top-0 z-40 bg-bg/80 backdrop-blur">
+      <nav className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
+        <Link to="/" aria-label="BreachLens home" className="flex items-center gap-2.5 font-pixel text-sm uppercase text-fg" onClick={() => setOpen(false)}>
+          <PixelSprite rows={LOGO} scale={2.5} className="scan" />
+          <PixelText text="BREACHLENS" accentFrom={6} className="h-3.5 w-auto" title="BreachLens" />
+        </Link>
+
+        <div className="hidden items-center gap-7 md:flex">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} className={linkClass}>
               {l.label}
             </NavLink>
           ))}
-        </div>
-        <div className="hidden items-center gap-2 md:flex">
-          {isLoggedIn ? (
-            <>
-              <span className="max-w-[180px] truncate text-xs text-slate-500">{user.email}</span>
-              <button onClick={handleLogout} className="btn-ghost py-1.5 text-sm">
-                Log out
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="btn-ghost py-1.5 text-sm">
-                Log in
-              </Link>
-              <Link to="/register" className="btn-primary py-1.5 text-sm">
-                Sign up
-              </Link>
-            </>
-          )}
+          <span className="h-4 w-px bg-line" />
+          {authLink}
         </div>
 
-        {/* Mobile menu button */}
         <button
-          className="rounded-lg border border-ink-600 p-2 text-slate-300 md:hidden"
+          className="text-sm text-muted md:hidden"
           onClick={() => setOpen((o) => !o)}
-          aria-label="Toggle menu"
           aria-expanded={open}
         >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
-            {open ? <path d="M6 6l12 12M6 18L18 6" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
+          {open ? "Close" : "Menu"}
         </button>
       </nav>
 
       {open && (
-        <div className="animate-rise flex flex-col gap-1 border-t border-ink-700 px-4 py-3 md:hidden">
+        <div className="fade-in flex flex-col gap-4 px-5 pb-6 md:hidden">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} className={linkClass} onClick={() => setOpen(false)}>
               {l.label}
             </NavLink>
           ))}
-          {isLoggedIn ? (
-            <button onClick={handleLogout} className="btn-ghost mt-2">
-              Log out
-            </button>
-          ) : (
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <Link to="/login" className="btn-ghost" onClick={() => setOpen(false)}>
-                Log in
-              </Link>
-              <Link to="/register" className="btn-primary" onClick={() => setOpen(false)}>
-                Sign up
-              </Link>
-            </div>
-          )}
+          {authLink}
         </div>
       )}
     </header>

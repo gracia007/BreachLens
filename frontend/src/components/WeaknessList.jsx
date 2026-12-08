@@ -1,36 +1,35 @@
-/** List of weaknesses found + zxcvbn's suggestions. */
-export default function WeaknessList({ weaknesses, feedback }) {
+/**
+ * Weaknesses as short chips. Tap/click a chip to read why it matters
+ * (keeps the page quiet but still explains everything).
+ */
+import { useState } from "react";
+
+export default function WeaknessList({ weaknesses }) {
+  const [openCode, setOpenCode] = useState(null);
+
   if (!weaknesses.length) {
-    return (
-      <div className="flex items-start gap-3 rounded-xl border border-neon-green/30 bg-neon-green/5 p-4 text-sm">
-        <span className="text-neon-green">✓</span>
-        <span className="text-slate-300">No obvious weaknesses found. Nice work!</span>
-      </div>
-    );
+    return <p className="text-sm text-good">No obvious weaknesses.</p>;
   }
+  const open = weaknesses.find((w) => w.code === openCode);
+
   return (
-    <div className="space-y-3">
-      <ul className="space-y-2">
-        {weaknesses.map((w, i) => (
-          <li
-            key={w.code}
-            className="animate-rise flex gap-3 rounded-xl border border-ink-700 bg-ink-800/50 p-3"
-            style={{ animationDelay: `${i * 50}ms` }}
-          >
-            <span className="mt-0.5 text-orange-400">⚠</span>
-            <div>
-              <p className="text-sm font-semibold text-slate-100">{w.title}</p>
-              <p className="text-xs text-slate-400">{w.detail}</p>
-            </div>
+    <div>
+      <ul className="flex flex-wrap gap-2">
+        {weaknesses.map((w) => (
+          <li key={w.code}>
+            <button
+              onClick={() => setOpenCode(openCode === w.code ? null : w.code)}
+              aria-expanded={openCode === w.code}
+              className={`border px-3 py-1 text-xs transition ${
+                openCode === w.code ? "border-fg text-fg" : "border-line text-muted hover:border-muted hover:text-fg"
+              }`}
+            >
+              {w.title}
+            </button>
           </li>
         ))}
       </ul>
-      {feedback?.suggestions?.length > 0 && (
-        <div className="rounded-xl bg-ink-800/40 p-3 text-xs text-slate-400">
-          <span className="font-semibold text-neon-cyan">Tips: </span>
-          {feedback.suggestions.join(" ")}
-        </div>
-      )}
+      {open && <p className="fade-in mt-3 text-sm text-muted">{open.detail}</p>}
     </div>
   );
 }

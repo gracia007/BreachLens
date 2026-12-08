@@ -1,39 +1,58 @@
-/** Small shared UI pieces: loading spinner, error box, empty state, info tooltip. */
+/** Small shared UI pieces. Kept visually quiet on purpose. */
 import { useEffect, useRef, useState } from "react";
 
-export function Spinner({ label = "Loading..." }) {
+export function Spinner({ label = "Loading" }) {
   return (
-    <div className="flex items-center gap-3 text-slate-400" role="status">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink-600 border-t-neon-cyan" />
-      <span className="text-sm">{label}</span>
-    </div>
+    <span className="inline-flex items-center gap-2 text-xs text-faint" role="status">
+      {/* three blocks blinking in turn, like an 8-bit loading screen */}
+      <span className="flex gap-[3px]" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="blink h-2 w-2 bg-accent" style={{ animationDelay: `${i * 0.25}s` }} />
+        ))}
+      </span>
+      {label}
+    </span>
   );
 }
 
-export function ErrorBox({ message }) {
+export function ErrorText({ message }) {
   if (!message) return null;
   return (
-    <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300" role="alert">
+    <p className="text-sm text-bad" role="alert">
       {message}
+    </p>
+  );
+}
+
+export function EmptyState({ title, children }) {
+  return (
+    <div className="py-16 text-center">
+      <p className="font-serif text-2xl text-fg">{title}</p>
+      {children && <div className="mx-auto mt-2 max-w-sm text-sm text-muted">{children}</div>}
     </div>
   );
 }
 
-export function EmptyState({ icon = "◎", title, children }) {
+/** A small number with a label above it. */
+export function Stat({ label, value, color, tip }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-ink-600 px-6 py-12 text-center">
-      <span className="text-3xl text-neon-cyan/70">{icon}</span>
-      <p className="font-semibold text-slate-200">{title}</p>
-      {children && <div className="muted max-w-md">{children}</div>}
+    <div>
+      <div className="eyebrow flex items-center gap-1.5">
+        {label}
+        {tip && <InfoTip text={tip} />}
+      </div>
+      <div className="hud mt-2 text-base text-fg" style={color ? { color } : undefined}>
+        {value}
+      </div>
     </div>
   );
 }
 
 /**
- * A little "?" button that opens a plain-English explanation.
- * Works with click/tap (mobile) and closes on outside click or Escape.
+ * Tiny "?" that opens a plain-English explanation.
+ * Works with click/tap and closes on outside click or Escape.
  */
-export function InfoTip({ text, label = "Learn more" }) {
+export function InfoTip({ text, label = "What does this mean?" }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -51,18 +70,18 @@ export function InfoTip({ text, label = "Learn more" }) {
   }, [open]);
 
   return (
-    <span className="relative inline-block align-middle" ref={ref}>
+    <span className="relative inline-flex normal-case tracking-normal" ref={ref}>
       <button
         type="button"
         aria-label={label}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-5 w-5 items-center justify-center rounded-full border border-ink-600 text-[11px] font-bold text-slate-400 transition hover:border-neon-cyan hover:text-neon-cyan"
+        className="flex h-4 w-4 items-center justify-center border-2 border-line font-pixel text-[10px] text-faint transition hover:border-muted hover:text-fg"
       >
         ?
       </button>
       {open && (
-        <span className="animate-rise absolute left-1/2 top-7 z-30 block w-64 -translate-x-1/2 rounded-xl border border-ink-600 bg-ink-800 p-3 text-left text-xs font-normal leading-relaxed text-slate-300 shadow-glow sm:w-72">
+        <span className="fade-in absolute left-1/2 top-6 z-30 block w-64 -translate-x-1/2 pixel-box p-3 text-left text-xs font-normal leading-relaxed text-muted">
           {text}
         </span>
       )}
@@ -70,13 +89,24 @@ export function InfoTip({ text, label = "Learn more" }) {
   );
 }
 
-export function Badge({ children, color = "#22d3ee" }) {
+/** Text tabs with an underline on the active one. */
+export function Tabs({ tabs, active, onChange }) {
   return (
-    <span
-      className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
-      style={{ color, backgroundColor: `${color}1a`, border: `1px solid ${color}55` }}
-    >
-      {children}
-    </span>
+    <div className="flex gap-6 overflow-x-auto border-b border-line" role="tablist">
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          role="tab"
+          aria-selected={active === t.id}
+          onClick={() => onChange(t.id)}
+          className={`-mb-px shrink-0 border-b py-3 font-pixel text-xs uppercase transition ${
+            active === t.id ? "border-fg text-fg" : "border-transparent text-faint hover:text-muted"
+          }`}
+        >
+          {active === t.id && <span className="mr-1">▸</span>}
+          {t.label}
+        </button>
+      ))}
+    </div>
   );
 }

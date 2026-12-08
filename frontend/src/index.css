@@ -2,55 +2,205 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Reusable building blocks, so pages stay short and consistent */
+/*
+ * Design rules for BreachLens ("deep blue night" pixel art):
+ *  - everything is pixel art: pixel fonts, square corners, stepped borders,
+ *    sprites drawn from tiny squares, no smooth curves
+ *  - a dark night-blue sky with moving pixel stars behind every page
+ *  - something is always gently moving (stars, scan line, glows, the patrol)
+ *  - readability first: pixel fonts for headings/labels, a clean mono font for text
+ *  - glowing blue for highlights; green / amber / red only for meaning
+ *  - still lots of empty space, one idea per section
+ */
+@layer base {
+  /* Bigger base size: Tailwind sizes are in rem, so all text and spacing grow with it */
+  html {
+    font-size: 18px;
+  }
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    /* the moving stars are drawn by components/Starfield.jsx */
+  }
+  ::selection {
+    @apply bg-accent text-bg;
+  }
+  svg {
+    shape-rendering: crispEdges;
+  }
+}
+
 @layer components {
-  .card {
-    @apply rounded-2xl border border-ink-700 bg-ink-900/80 p-5 sm:p-6;
+  /* Page wrapper: narrow column, generous top space */
+  .page {
+    @apply mx-auto w-full max-w-2xl px-5 pb-24 pt-12 sm:pt-20;
   }
-  .input {
-    @apply w-full rounded-xl border border-ink-700 bg-ink-800 px-4 py-3 text-slate-100
-           placeholder:text-slate-500 outline-none transition
-           focus:border-neon-cyan focus:ring-2 focus:ring-neon-cyan/30;
+  .page-wide {
+    @apply mx-auto w-full max-w-4xl px-5 pb-24 pt-12 sm:pt-20;
   }
+
+  /* Big pixel headline with a soft blue glow */
+  .display {
+    @apply font-serif text-3xl font-semibold leading-tight text-fg sm:text-4xl;
+    animation: glowpulse 3s steps(4) infinite alternate;
+  }
+  .lead {
+    @apply mt-4 max-w-md text-base leading-relaxed text-muted;
+  }
+
+  /* Small pixel-font label above a value or section (like a game HUD) */
+  .eyebrow {
+    @apply font-pixel text-xs uppercase tracking-wider text-faint;
+  }
+  /* Pixel-font numbers and short values */
+  .hud {
+    @apply font-pixel uppercase;
+  }
+  /* Glowing blue text */
+  .glow {
+    @apply text-glow;
+    text-shadow: 0 0 10px rgba(77, 163, 255, 0.8);
+  }
+
+  /*
+   * Stepped "pixel border": four hard shadows instead of a normal border.
+   * The corners stay empty, which gives the notched 8-bit window look.
+   */
+  .pixel-box {
+    @apply bg-surface;
+    box-shadow:
+      0 -3px 0 0 theme("colors.line"),
+      0 3px 0 0 theme("colors.line"),
+      -3px 0 0 0 theme("colors.line"),
+      3px 0 0 0 theme("colors.line");
+  }
+
+  /* Underline-only text field */
+  .field {
+    @apply w-full border-0 border-b-2 border-line bg-transparent py-3 text-fg outline-none transition-colors
+           placeholder:text-faint focus:border-accent;
+  }
+
+  /* Arcade buttons: square, pixel font, hard shadow that "presses in" on click */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold
-           transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 font-pixel text-xs uppercase
+           transition-[transform,box-shadow] duration-75
+           active:translate-x-[4px] active:translate-y-[4px] active:shadow-none
+           disabled:cursor-not-allowed disabled:opacity-40 disabled:active:translate-x-0 disabled:active:translate-y-0;
   }
+  /* Primary button: a band of light keeps sweeping across it in pixel steps */
   .btn-primary {
-    @apply btn bg-neon-cyan text-ink-950 hover:bg-cyan-300 hover:shadow-glow;
+    @apply btn text-bg shadow-[4px_4px_0_0_#1d3170];
+    background: linear-gradient(110deg, #4da3ff 42%, #a8d8ff 50%, #4da3ff 58%) 0 0 / 300% 100%;
+    animation: shimmer 3.5s steps(14) infinite;
   }
-  .btn-ghost {
-    @apply btn border border-ink-600 text-slate-200 hover:border-neon-cyan hover:text-neon-cyan;
+  .btn-primary:hover {
+    background: #a8d8ff;
   }
-  .label {
-    @apply mb-1.5 block text-sm font-medium text-slate-300;
+  .btn-quiet {
+    @apply btn border-2 border-line bg-surface text-fg shadow-[4px_4px_0_0_#1d3170] hover:border-accent;
   }
-  .section-title {
-    @apply flex items-center gap-2 text-lg font-semibold text-white;
+  .link {
+    @apply text-muted underline decoration-line decoration-2 underline-offset-4 transition hover:text-glow hover:decoration-accent;
   }
-  .muted {
-    @apply text-sm text-slate-400;
+
+  /* Thin divider between sections (dashed = pixel-ish) */
+  .rule {
+    @apply border-t-2 border-dashed border-line;
   }
 }
 
-body {
-  color: #e2e8f0;
-  /* subtle grid in the background for the "terminal" feel */
-  background-image:
-    radial-gradient(ellipse at top, rgba(34, 211, 238, 0.08), transparent 55%),
-    linear-gradient(rgba(36, 52, 79, 0.18) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(36, 52, 79, 0.18) 1px, transparent 1px);
-  background-size: 100% 100%, 40px 40px, 40px 40px;
-  background-attachment: fixed;
+/* ---------- always-on ambient animations ---------- */
+
+/* Headline glow slowly breathing */
+@keyframes glowpulse {
+  from { text-shadow: 0 0 10px rgba(77, 163, 255, 0.25); }
+  to { text-shadow: 0 0 22px rgba(77, 163, 255, 0.7); }
 }
 
-/* Fade/slide-in used for result panels */
-@keyframes rise {
+/* Light band moving across the primary button */
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* Health-bar blocks flash brighter one after another */
+@keyframes hpflash {
+  0% { filter: brightness(1.7); }
+  6% { filter: brightness(1); }
+}
+
+/* CRT scan line drifting down the whole screen */
+.scanline {
+  @apply pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-accent;
+  opacity: 0.07;
+  animation: scan-down 9s linear infinite;
+}
+@keyframes scan-down {
+  from { transform: translateY(-10px); }
+  to { transform: translateY(100vh); }
+}
+
+/* Logo lens "searching": small steps left and right */
+@keyframes lens-scan {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(2px, -1px); }
+  50% { transform: translate(0, -2px); }
+  75% { transform: translate(-2px, -1px); }
+}
+.scan {
+  animation: lens-scan 3s steps(1) infinite;
+}
+
+/* The padlock-chases-bug patrol in the footer */
+@keyframes patrol {
+  from { transform: translateX(-140px); }
+  to { transform: translateX(min(100vw, 1024px)); }
+}
+.patrol {
+  animation: patrol 16s linear infinite;
+}
+@keyframes walk {
+  50% { transform: translateY(-2px); }
+}
+.walk {
+  animation: walk 0.4s steps(2) infinite;
+}
+
+/* Each page "boots up" when you open it */
+@keyframes page-enter {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.animate-rise {
-  animation: rise 0.35s ease-out both;
+.page-enter {
+  animation: page-enter 0.4s steps(4) both;
+}
+
+/* Blinking cursor, twinkling stars */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.blink {
+  animation: blink 1s steps(1) infinite;
+}
+.twinkle {
+  animation: blink 2.4s steps(1) infinite;
+}
+
+/* Tiny idle "bob" for sprites, in 2 steps so it feels pixel-y */
+@keyframes bob {
+  50% { transform: translateY(-3px); }
+}
+.bob {
+  animation: bob 1.2s steps(2) infinite;
+}
+
+/* Results appear in two hard steps (no smooth fade = more 8-bit) */
+@keyframes fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in {
+  animation: fade 0.3s steps(3) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

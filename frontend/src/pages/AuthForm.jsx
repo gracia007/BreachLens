@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api/client.js";
-import { ErrorBox } from "../components/ui.jsx";
+import { ErrorText } from "../components/ui.jsx";
 import { useAuth } from "../utils/auth.jsx";
 
 export default function AuthForm({ mode }) {
@@ -31,36 +31,26 @@ export default function AuthForm({ mode }) {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12 sm:py-20">
-      <form onSubmit={submit} className="card space-y-5">
+    <div className="mx-auto w-full max-w-sm px-5 pb-24 pt-16 sm:pt-28">
+      <h1 className="font-serif text-4xl">{isRegister ? "Create an account" : "Welcome back"}</h1>
+
+      <form onSubmit={submit} className="mt-10 space-y-6">
+        <input
+          type="email"
+          aria-label="Email"
+          placeholder="Email"
+          className="field"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
         <div>
-          <h1 className="text-2xl font-bold text-white">{isRegister ? "Create an account" : "Welcome back"}</h1>
-          <p className="muted mt-1">
-            {isRegister ? "Track how your password hygiene improves over time." : "Log in to see your history."}
-          </p>
-        </div>
-        <div>
-          <label htmlFor="email" className="label">
-            Email
-          </label>
           <input
-            id="email"
-            type="email"
-            className="input"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </div>
-        <div>
-          <label htmlFor="acct-password" className="label">
-            Password
-          </label>
-          <input
-            id="acct-password"
             type="password"
-            className="input"
+            aria-label="Password"
+            placeholder="Password"
+            className="field"
             required
             minLength={isRegister ? 8 : 1}
             maxLength={128}
@@ -68,23 +58,20 @@ export default function AuthForm({ mode }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {isRegister && (
-            <p className="mt-1 text-xs text-slate-500">
-              At least 8 characters and not easily guessable (we check it with zxcvbn). Stored only as a bcrypt hash.
-            </p>
-          )}
+          {isRegister && <p className="mt-2 text-xs text-faint">8+ characters, not easy to guess.</p>}
         </div>
-        <ErrorBox message={error} />
+        <ErrorText message={error} />
         <button className="btn-primary w-full" disabled={loading}>
-          {loading ? "Please wait..." : isRegister ? "Sign up" : "Log in"}
+          {loading ? "One moment" : isRegister ? "Sign up" : "Log in"}
         </button>
-        <p className="text-center text-sm text-slate-400">
-          {isRegister ? "Already have an account? " : "New here? "}
-          <Link to={isRegister ? "/login" : "/register"} className="text-neon-cyan hover:underline">
-            {isRegister ? "Log in" : "Create an account"}
-          </Link>
-        </p>
       </form>
+
+      <p className="mt-8 text-sm text-faint">
+        {isRegister ? "Have an account? " : "New here? "}
+        <Link to={isRegister ? "/login" : "/register"} className="link">
+          {isRegister ? "Log in" : "Create one"}
+        </Link>
+      </p>
     </div>
   );
 }

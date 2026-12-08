@@ -1,23 +1,22 @@
 /**
  * Privacy-safe breach check (HaveIBeenPwned + k-anonymity), entirely in the browser.
- * Includes the "How does this protect me?" diagram.
  */
+import { COLORS } from "../utils/format.js";
 import { useEffect, useState } from "react";
 import { checkPwned, sha1Hex } from "../utils/hibp.js";
-import { GLOSSARY } from "../utils/glossary.js";
-import { InfoTip, Spinner } from "./ui.jsx";
+import { Spinner } from "./ui.jsx";
 
 export default function BreachCheck({ password, onResult }) {
   const [state, setState] = useState({ status: "idle" }); // idle | loading | done | error
   const [showHow, setShowHow] = useState(false);
-  const [hashPreview, setHashPreview] = useState("");
+  const [hash, setHash] = useState("");
 
   // A new password invalidates the previous result
   useEffect(() => {
     setState({ status: "idle" });
     onResult(null);
-    if (password) sha1Hex(password).then(setHashPreview);
-    else setHashPreview("");
+    if (password) sha1Hex(password).then(setHash);
+    else setHash("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [password]);
 
@@ -33,96 +32,64 @@ export default function BreachCheck({ password, onResult }) {
   };
 
   return (
-    <div className="space-y-4">
-      <p className="muted">
-        Checks the HaveIBeenPwned database of 900M+ leaked passwords - without sending your
-        password anywhere. <InfoTip text={GLOSSARY.kAnonymity} />
-      </p>
+    <div className="space-y-6">
+      <p className="text-sm text-muted">Your password never leaves this device — only 5 characters of its hash do.</p>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button className="btn-primary" onClick={run} disabled={!password || state.status === "loading"}>
+      <div className="flex flex-wrap items-center gap-4">
+        <button className="btn-quiet" onClick={run} disabled={!password || state.status === "loading"}>
           Check breaches
         </button>
-        <button className="btn-ghost text-sm" onClick={() => setShowHow((s) => !s)} aria-expanded={showHow}>
+        <button className="link text-sm" onClick={() => setShowHow((s) => !s)} aria-expanded={showHow}>
           {showHow ? "Hide" : "How does this protect me?"}
         </button>
       </div>
 
-      {state.status === "loading" && <Spinner label="Hashing locally and querying the range API..." />}
-      {state.status === "error" && (
-        <p className="text-sm text-orange-300">Couldn't reach HaveIBeenPwned. Check your internet connection.</p>
+      {state.status === "loading" && <Spinner label="Checking" />}
+      {state.status === "error" && <p className="text-sm text-bad">Couldn't reach HaveIBeenPwned.</p>}
+      {state.status === "done" && (
+        <p className="fade-in font-serif text-2xl" style={{ color: state.count > 0 ? COLORS.bad : COLORS.good }}>
+          {state.count > 0 ? `Seen in breaches ${state.count.toLocaleString()} times.` : "Not found in any known breach."}
+        </p>
       )}
-      {state.status === "done" &&
-        (state.count > 0 ? (
-          <div className="animate-rise rounded-xl border border-red-500/40 bg-red-500/10 p-4">
-            <p className="font-semibold text-red-300">
-              ⚠ Found in breaches {state.count.toLocaleString()} times
-            </p>
-            <p className="mt-1 text-xs text-slate-400">
-              Attackers try leaked passwords first (credential stuffing). Never use this password anywhere.
-            </p>
-          </div>
-        ) : (
-          <div className="animate-rise rounded-xl border border-neon-green/40 bg-neon-green/5 p-4">
-            <p className="font-semibold text-neon-green">✓ Not found in any known breach</p>
-            <p className="mt-1 text-xs text-slate-400">
-              Compared against {state.suffixesReturned} hashes sharing prefix{" "}
-              <span className="font-mono text-slate-300">{state.prefix}</span>. That doesn't make it strong - check the
-              analysis too.
-            </p>
-          </div>
-        ))}
 
-      {showHow && <KAnonymityDiagram hash={hashPreview} />}
+      {showHow && <KAnonymityDiagram hash={hash || "5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8"} />}
     </div>
   );
 }
 
-/** Simple 3-step diagram of what is sent where. */
+/** Three-step explanation of k-anonymity. */
 function KAnonymityDiagram({ hash }) {
-  const example = hash || "5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8";
-  const prefix = example.slice(0, 5);
-  const suffix = example.slice(5);
-  return (
-    <div className="animate-rise space-y-3 rounded-xl border border-neon-cyan/30 bg-ink-800/50 p-4 text-sm">
-      <Step n="1" title="Your browser hashes the password (SHA-1)">
-        <code className="block break-all font-mono text-xs">
-          <span className="rounded bg-neon-cyan/20 px-0.5 text-neon-cyan">{prefix}</span>
-          <span className="text-slate-500">{suffix}</span>
+  const prefix = hash.slice(0, 5);
+  const suffix = hash.slice(5);
+  const steps = [
+    {
+      title: "Hash it here",
+      body: (
+        <code className="break-all font-mono text-xs">
+          <span className="text-fg">{prefix}</span>
+          <span className="text-faint">{suffix}</span>
         </code>
-      </Step>
-      <Step n="2" title="Only the first 5 characters are sent">
-        <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-          <span className="rounded border border-ink-600 px-2 py-1">Your device</span>
-          <span className="text-neon-cyan">— "{prefix}" →</span>
-          <span className="rounded border border-ink-600 px-2 py-1">api.pwnedpasswords.com</span>
-        </div>
-        <p className="mt-1 text-xs text-slate-500">
-          There are only 16⁵ ≈ 1 million possible prefixes, so each one is shared by hundreds of leaked passwords
-          (and countless others) - the server can't know which one is yours.
-        </p>
-      </Step>
-      <Step n="3" title="HIBP returns ~800 matching suffixes; we compare locally">
-        <p className="text-xs text-slate-400">
-          The list (plus fake padding rows) comes back, and your browser checks whether{" "}
-          <span className="font-mono text-slate-300">{suffix.slice(0, 10)}…</span> is in it. The full hash and the password
-          never leave your device - not even to BreachLens's own server.
-        </p>
-      </Step>
-    </div>
-  );
-}
-
-function Step({ n, title, children }) {
+      ),
+    },
+    {
+      title: "Send only 5 characters",
+      body: (
+        <span>
+          <span className="font-mono text-fg">{prefix}</span> → HaveIBeenPwned. Hundreds of leaked passwords share it.
+        </span>
+      ),
+    },
+    { title: "Compare locally", body: "~800 matches come back; your browser looks for the rest of the hash itself." },
+  ];
   return (
-    <div className="flex gap-3">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-neon-cyan/15 text-xs font-bold text-neon-cyan">
-        {n}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="mb-1 font-semibold text-slate-200">{title}</p>
-        {children}
-      </div>
-    </div>
+    <ol className="fade-in space-y-4 border-l border-line pl-5">
+      {steps.map((s, i) => (
+        <li key={s.title} className="text-sm text-muted">
+          <span className="eyebrow">0{i + 1}</span>
+          <p className="mt-1 text-fg">{s.title}</p>
+          <div className="mt-1">{s.body}</div>
+        </li>
+      ))}
+    </ol>
   );
 }

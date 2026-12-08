@@ -14,10 +14,8 @@ export default function ProtectedRoute({ children, adminOnly = false }) {
   if (!isLoggedIn) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   if (adminOnly && !isAdmin) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16">
-        <EmptyState icon="⛔" title="Admins only">
-          The Company Audit is restricted to administrator accounts (role-based access control).
-        </EmptyState>
+      <div className="page">
+        <EmptyState title="Admins only.">The company audit needs an administrator account.</EmptyState>
       </div>
     );
   }

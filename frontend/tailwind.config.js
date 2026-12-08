@@ -1,28 +1,33 @@
-/** Tailwind configuration: our "cybersecurity" colour palette lives here. */
+/**
+ * Tailwind configuration - a "deep blue night" pixel-art theme.
+ * Blue is the mood; green / amber / red are used only when they MEAN something
+ * (strong / medium / weak).
+ */
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
+    // Pixel art has no round corners: every "rounded-*" class becomes square
+    borderRadius: { none: "0", DEFAULT: "0", sm: "0", md: "0", lg: "0", xl: "0", full: "0" },
     extend: {
       colors: {
-        ink: {
-          950: "#03060d", // page background (near black navy)
-          900: "#070d1a", // cards
-          800: "#0d1628", // raised elements / inputs
-          700: "#16223a", // borders
-          600: "#24344f",
-        },
-        neon: {
-          green: "#3dff9a",
-          cyan: "#22d3ee",
-        },
+        bg: "#050a1c",      // deep night-blue page background
+        surface: "#0b1534", // raised panels
+        line: "#1d3170",    // borders, empty bar blocks
+        fg: "#e8f0ff",      // main text (blue-white)
+        muted: "#adc2ee",   // secondary text (brighter = easier to read)
+        faint: "#7690cc",   // hints, placeholders
+        accent: "#4da3ff",  // glowing blue highlight
+        glow: "#a8d8ff",    // brightest blue
+        good: "#6fe3a1",    // strong / safe
+        warn: "#ffd166",    // medium
+        bad: "#ff6b6b",     // weak / breached
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
-      },
-      boxShadow: {
-        glow: "0 0 24px -6px rgba(34, 211, 238, 0.45)",
-        "glow-green": "0 0 24px -6px rgba(61, 255, 154, 0.45)",
+        // Pixel fonts where text is big or short; a clean mono font where you read
+        serif: ['"Pixelify Sans"', "monospace"],            // headings (large, pixel)
+        sans: ['"JetBrains Mono"', "ui-monospace", "monospace"], // reading text (terminal feel, very legible)
+        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"], // passwords and hashes
+        pixel: ["Silkscreen", "monospace"],                  // short HUD labels, buttons
       },
     },
   },

@@ -1,16 +1,16 @@
 /**
- * Personal-info leak check form. The values stay in React state only;
- * they're sent with the analyze request but never stored or logged by the server.
+ * Personal-info leak check. Values live only in React state; the server never stores or logs them.
  */
+import { COLORS } from "../utils/format.js";
 import { GLOSSARY } from "../utils/glossary.js";
 import { InfoTip } from "./ui.jsx";
 
 const FIELDS = [
-  { key: "first_name", label: "First name", placeholder: "e.g. Priya" },
-  { key: "birth_year", label: "Birth year", placeholder: "e.g. 2002", inputMode: "numeric", maxLength: 4 },
-  { key: "pet_name", label: "Pet name", placeholder: "e.g. Bruno" },
-  { key: "city", label: "City", placeholder: "e.g. Chennai" },
-  { key: "favourite_team", label: "Favourite team", placeholder: "e.g. CSK" },
+  { key: "first_name", label: "First name" },
+  { key: "birth_year", label: "Birth year", inputMode: "numeric", maxLength: 4 },
+  { key: "pet_name", label: "Pet" },
+  { key: "city", label: "City" },
+  { key: "favourite_team", label: "Team" },
 ];
 
 export default function LeakCheck({ values, onChange, result }) {
@@ -20,51 +20,32 @@ export default function LeakCheck({ values, onChange, result }) {
   };
 
   return (
-    <div className="space-y-4">
-      <p className="muted">
-        Optional. Hackers who know you try your name, pet and birthday first.{" "}
-        <InfoTip text={GLOSSARY.targeted} /> These details are never saved.
+    <div className="space-y-6">
+      <p className="flex items-center gap-1.5 text-sm text-muted">
+        Optional. Attackers who know you try these first. <InfoTip text={GLOSSARY.targeted} />
       </p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {FIELDS.map((f) => (
-          <div key={f.key}>
-            <label className="label" htmlFor={f.key}>
-              {f.label}
-            </label>
-            <input
-              id={f.key}
-              className="input py-2"
-              placeholder={f.placeholder}
-              value={values[f.key] || ""}
-              maxLength={f.maxLength || 64}
-              inputMode={f.inputMode}
-              autoComplete="off"
-              onChange={(e) => update(f.key, e.target.value)}
-            />
-          </div>
+          <input
+            key={f.key}
+            aria-label={f.label}
+            className="field text-sm"
+            placeholder={f.label}
+            value={values[f.key] || ""}
+            maxLength={f.maxLength || 64}
+            inputMode={f.inputMode}
+            autoComplete="off"
+            onChange={(e) => update(f.key, e.target.value)}
+          />
         ))}
       </div>
 
       {result && result.checked.length > 0 && (
-        <div
-          className={`animate-rise rounded-xl border p-4 text-sm ${
-            result.leaked ? "border-red-500/40 bg-red-500/10" : "border-neon-green/40 bg-neon-green/5"
-          }`}
-        >
-          {result.leaked ? (
-            <>
-              <p className="font-semibold text-red-300">
-                ⚠ Your password contains your {result.matches.map((m) => m.label.toLowerCase()).join(", ")}
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Tools like CUPP build wordlists from exactly this kind of information - including leetspeak versions
-                (Bruno → Br0n0). Anyone who follows you on social media could guess it.
-              </p>
-            </>
-          ) : (
-            <p className="font-semibold text-neon-green">✓ None of your personal details appear in the password</p>
-          )}
-        </div>
+        <p className="fade-in font-serif text-2xl" style={{ color: result.leaked ? COLORS.bad : COLORS.good }}>
+          {result.leaked
+            ? `Contains your ${result.matches.map((m) => m.label.toLowerCase()).join(" and ")}.`
+            : "None of your details appear in it."}
+        </p>
       )}
     </div>
   );

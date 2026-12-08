@@ -26,7 +26,7 @@ Weak, reused and breached passwords are behind a large share of account takeover
 | 🔒 | **Private Breach Check** | SHA-1 is computed **in the browser**; only the first 5 hex chars go to HaveIBeenPwned. Includes a "How does this protect me?" diagram |
 | 🤖 | **AI Passphrase Generator** | Gemini or Groq LLM (or an offline `secrets`-based generator) creates passphrases; every one is re-checked and only zxcvbn score-4 results are shown |
 | 📋 | **NIST Policy Grader** | Pass/fail checklist against NIST SP 800-63B |
-| 🏢 | **Company Audit (admin)** | Upload `employee_id, sha1_hash` CSV → % weak/breached, pie chart, flagged table, PDF/CSV report |
+| 🏢 | **Company Audit (admin)** | Upload `employee_id, sha1_hash` CSV → % weak/breached, 10×10 pixel grid, flagged table, PDF/CSV report |
 | 📈 | **Accounts & History** | JWT auth, bcrypt hashing, user/admin roles; history stores only score, length, entropy and weakness codes |
 | 🧠 | **About the Model** | Accuracy, precision, recall, F1, confusion matrix, LogReg vs Random Forest, top n-grams and honest limitations |
 
