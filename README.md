@@ -47,10 +47,4 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 
 Run the tests with `cd backend && pytest`. Use `samples/demo_employees.csv` to try the company audit.
 
-## More
-
-- [Architecture](docs/architecture.md)
-- [How the code works](LEARNING.md)
-- [Interview notes](INTERVIEW_PREP.md)
-
 > Educational project. Crack times are estimates, not guarantees.
